@@ -1,0 +1,604 @@
+% MLSys 2026 官方模板(mlsys.org/media/mlsys-2026/mlsys2026style.zip);2027 CFP 发布后如有
+% 新样式,仅替换 sty/bst 与年份。**投稿态 = 匿名**;录用后改 \usepackage[accepted]{mlsys2026}
+% 并恢复作者区。数字唯一来源 experiments/out/*.json,经 canon 冻结,守卫 tests/test_paper_claims.py。
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+% 投稿(匿名)模式;录用后:\usepackage[accepted]{mlsys2026}
+\usepackage{mlsys2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\mlsystitlerunning{WitCert: Sound Runtime Risk Observability and Gating for KV-Cache Quantization}
+
+\begin{document}
+
+\twocolumn[
+\mlsystitle{WitCert: Sound Runtime Risk Observability\\ and Gating for KV-Cache Quantization}
+
+\mlsyssetsymbol{equal}{*}
+% Submission source is intentionally anonymous. Restore the camera-ready
+% author block only after acceptance and switch the style to [accepted].
+\begin{mlsysauthorlist}
+\mlsysauthor{Anonymous Authors}{anon}
+\end{mlsysauthorlist}
+\mlsysaffiliation{anon}{Anonymous Institution}
+\mlsyscorrespondingauthor{Anonymous}{anon@example.com}
+\mlsyskeywords{KV cache, quantization, runtime verification, LLM serving}
+
+\vskip 0.3in
+
+\begin{abstract}
+KV-cache quantization is validated today by offline benchmark averages; a deployed
+system cannot tell whether compression is damaging the request it is serving right
+now. We give it a provably sound runtime meter---a ``DTrace for KV quantization'': a
+per-(layer, head, step) upper bound on the total variation between exact and
+compressed attention. The meter has two tiers: a deterministic band-norm-witness
+bound, sound for \emph{any} cache-preserving black-box quantizer and \emph{any}
+query (adaptive-safe), and a tighter probabilistic certificate for a controlled
+subtractively-dithered INT8 quantizer under an explicit request-level failure
+budget, with core theorems machine-checked in Lean~4 and an adaptive-decoding
+stress test of $1000$ free-running requests measuring $0$ violations over
+$100{,}352{,}000$ monitored cells. Three results. \emph{Observability}: the meter
+enters SGLang through an env-guarded patch; any scheme registered as one tensor
+function is measured in live serving. \emph{Repair}: meter-driven gating
+empirically restores deliberately damaged configurations at benchmark scale---%
+raw-cast fp8 from 22.8 back to 79.7 on hard RULER tasks. On the \emph{real} packed
+int8 path, gating is instead a path-integrity result: ungated and gated stores both
+score 78.83 against fp16's 78.67, while the current non-persistent repair path
+pages 2.81/3.58\,GiB per request (P50/P95). \emph{Deployment}: the certified int8
+cache serves $1.88\times$ more KV tokens at the same memory, bit-invariant from 7B
+to 70B across tp1/2/4 and GPU generations. Its \emph{certified fast path} needs no
+CPU exact copy or page-in; fallback-enabled service does, and we account for it
+separately. All numbers are recomputable from released raw JSON via a frozen-canon
+guard.
+\end{abstract}
+]
+
+\printAffiliationsAndNotice{}
+
+\section{Introduction}
+\label{sec:intro}
+Beyond 32k context a 7B-class model spends gigabytes on its KV cache. The
+established compression routes---eviction, pruning, low-rank,
+quantization~\cite{h2o2023,snapkv2024,think2024,palu2025,kivi2024,kvquant2024}---%
+share one defect: they are \emph{open loop}. The policy is fixed offline, and the
+error incurred on the current input is neither observable nor controllable. The
+failure mode is silent: under a query-agnostic protocol~\cite{kvzip2025}, SnapKV
+drops from 100 to 1.1--65 on RULER~\cite{ruler2024} needle tasks while the serving
+system emits no signal (\S\ref{sec:eval-quality}).
+
+Closing the loop requires a \emph{runtime-computable} error bound.
+Runtime-Certified Quantized Attention~\cite{runtime_certified_2026} first supplied
+one, but its bound is worst-case ($\mathrm{TV} \le \tanh(\max|\varepsilon|)$, data
+independent): at every practical threshold it authorizes zero compression, and its
+system design keeps a full-precision CPU mirror resident, paging hundreds of
+megabytes per request in its fast path (\S\ref{sec:eval-rc}). A useful certificate
+must be data dependent, which raises two obstacles: the per-token error depends on
+a query that has not yet arrived, and modern caches store keys \emph{after} the
+RoPE rotation~\cite{su2021roformer}, so any stored summary must be position
+invariant. Our answer is the \emph{residual witness}: band-wise norms of the
+quantization residual are query independent, computable once at write time, and
+position invariant because RoPE acts unitarily within a frequency band
+(Lemma~\ref{lem:rope}).
+
+\textbf{Terminology.} The runtime quantity is the \emph{meter}: a sound upper
+bound on attention total variation, reported as $\min(1,\cdot)$ since
+$\mathrm{TV}\le1$ always. The stored per-token summary is the \emph{witness}.
+Below saturation the meter is a \emph{certificate}; above saturation its raw value
+is only an empirically discriminative \emph{risk score}. Gating experiments are
+labelled \emph{certified} ($\tau<1$) or \emph{risk-ranked} ($\tau\ge1$).
+
+\textbf{Contributions.}
+(1) A sound, position-invariant universal meter for black-box cache-preserving
+quantizers, with a cautionary counterexample and its sound replacement
+(\S\ref{sec:meter}).
+(2) A sub-Gaussian runtime certificate for a controlled quantizer under an
+explicit request-level budget, with its adaptivity scope stated precisely and
+stress-tested under free-running decoding (\S\ref{sec:tierb}).
+(3) A mechanism finding benchmarks cannot produce: the observable failure of
+aggressive schemes is cross-layer accumulation---0/28 single-layer pollutions lose
+anything (\S\ref{sec:analysis}).
+(4) A production implementation and a system-level architectural comparison
+against the closest certified competitor: live-serving observability,
+benchmark-scale repair of deliberately damaged configurations, end-to-end
+path-integrity validation on a \emph{real} packed store, $1.88\times$ certified KV
+capacity bit-invariant from 7B to 70B across tensor-parallel degrees and GPU
+generations, and separate accounting for the zero-page-in certified fast path and
+the current fallback-enabled path
+(\S\ref{sec:sys}--\S\ref{sec:eval}).
+
+\section{Motivation: Silent Failure, and a Bound That Was Wrong}
+\label{sec:motivation}
+Two incidents motivate the design, and we report both as first-class results.
+
+\textbf{Silent quality collapse.} Under a query-agnostic evaluation protocol,
+token-eviction schemes that look excellent on their home benchmarks collapse on
+needle retrieval---SnapKV to 1.1--65 depending on task---while throughput, latency
+and memory telemetry all remain green. No serving-level signal distinguishes a
+request that lost its needle from one that did not. This is the observability gap:
+the quantity that fails is attention mass on evicted or corrupted entries, and
+nothing in the stack measures it.
+
+\textbf{A plausible bound is unsound.} Our own first per-step bound---a
+dispersion-style expression $\mathrm{TV}\overset{?}{\le}\tfrac12
+e^{2c_{\max}}(\mathbb{E}_{\tilde p}[|c-\bar c|]+\bar c(e^{c_{\max}}-1))$---admits a
+two-token counterexample ($\tilde p{=}(\tfrac12,\tfrac12)$, $c{=}(0.1,0.1)$,
+$\varepsilon{=}(0.1,-0.1)$): true TV $0.049834$ against a claimed bound of
+$0.006423$---$7.8\times$ too small. The flawed bound had passed $32{,}256$
+\emph{mean-aggregated} checks; per-query adversarial validation exposed it
+immediately. The counterexample and a 500{,}000-trial adversarial suite are frozen
+as regression guards, and the replacement below is machine-checked in
+Lean~4~\cite{lean4,mathlib2020} (axioms only \texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}). The methodological lesson---%
+aggregate validation cannot certify a pointwise bound---shaped every acceptance
+gate in the system.
+
+\section{A Sound Two-Tier Meter}
+\label{sec:meter}
+\textbf{Setup.} Fix one (layer, head, step). Let $p,\tilde p$ be softmax attention
+over $S$ cached tokens from exact and compressed keys, $\varepsilon_t$ the logit
+error, $c_t \ge |\varepsilon_t|$ any per-token bound. We meter
+$\mathrm{TV}(p,\tilde p)=\tfrac12\sum_t|p_t-\tilde p_t|$: it is the operational
+quantity (a silently dropped needle token is a TV event) and it propagates
+linearly to the output, $\|y-\hat y\| \le 2\,\mathrm{TV}\max_t\|v_t\| +
+\sum_t\tilde p_t\rho^v_t$ with $\rho^v_t=\|\hat v_t-v_t\|$.
+
+\begin{theorem}[Sound replacement]\label{thm:eform}
+Let $A=\mathbb{E}_{\tilde p}[e^c]$. If $|\varepsilon_t|\le c_t$ for all $t$, then
+$\mathrm{TV}(p,\tilde p)\le\tfrac12(A^2-1)$.
+\end{theorem}
+\begin{proof}
+Cauchy--Schwarz gives $\mathbb{E}_{\tilde p}[e^{c}]\,\mathbb{E}_{\tilde
+p}[e^{-c}]\ge1$, hence $1/A \le \mathbb{E}_{\tilde p}[e^{-\varepsilon}] \le A$, so
+$|p_t/\tilde p_t-1|\le Ae^{c_t}-1$; take the $\tilde p$-expectation.
+\end{proof}
+
+\subsection{Tier A: a Witness Bound for Any Black-Box Quantizer}
+\label{sec:tiera}
+Group the $d/2$ RoPE frequency pairs into $B$ contiguous bands; at write time
+store the witness $w_{t,b}=\|r_{t,b}\|$, the per-band norms of the residual
+$r_t=\hat k_t-k_t$ ($2B{=}32$ bytes/token/head at $B{=}16$). \emph{Scope}: any
+scheme that materializes a per-token reconstructed key---i.e.\ arbitrary
+quantizers; eviction and latent caches store no per-token reconstruction and are
+out of scope (an open problem).
+
+\begin{lemma}[RoPE band unitarity]\label{lem:rope}
+The RoPE rotation $R_n$ at relative position $n$ is block diagonal over frequency
+pairs, so $\|(R_n x)_b\|=\|x_b\|$ for every band $b$: the witness is position
+invariant.
+\end{lemma}
+
+\begin{theorem}[Sound black-box logit bound]\label{thm:tiera}
+For any query $q$ and token $t$: $|\varepsilon_t| = |q\cdot r_t|/\sqrt d \le
+\frac{1}{\sqrt d}\sum_{b=1}^{B}\|q_b\|\,w_{t,b} =: c_t$, by per-band
+Cauchy--Schwarz with Lemma~\ref{lem:rope}. Feeding $c_t$ into
+Theorem~\ref{thm:eform} yields a sound TV meter for any cache-preserving scheme,
+with no assumption on the residual distribution---in particular it is
+\emph{adaptive-safe}: valid for queries that depend on the compressed cache
+itself.
+\end{theorem}
+
+The deployed kernel computes exactly this quantity, term by term. The bound is
+tight when residuals concentrate in few bands and vacuous when they are dense and
+sign-alternating ($1289\times$ loose at 4 bits): with the current witness,
+per-step certification of 1--2 bit schemes carries no signal
+(Fig.~\ref{fig:f5}, right)---a statement about this witness, not an impossibility
+proof.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.98\linewidth]{figs/f5_universal_soundness}
+\caption{Per-cell diagnostics of the universal meter on six black-box quantizers
+($n{=}4480$ cells each, unclamped). \emph{Left}: zero points below $y{=}x$
+(soundness). \emph{Middle}: tightness CDF---informative near $10^{1.5}$ at 8 bits,
+vacuous below. \emph{Right}: ROC of the raw bound as a danger classifier (danger
+$=$ TV$>$0.2): near-perfect at 8 bits, no signal at 1 bit.}\label{fig:f5}
+\end{figure*}
+
+\subsection{Tier B: a Sub-Gaussian Certificate for a Controlled Quantizer}
+\label{sec:tierb}
+We quantize with subtractive dither, $\hat x=s(\mathrm{round}(x/s+\xi)-\xi)$,
+$\xi\sim\mathcal{U}[-\tfrac12,\tfrac12)$ regenerated deterministically at read
+time from a Philox~\cite{philox2011} counter; that the residual is input
+independent and uniform is classical dither
+theory~\cite{lipshitz1992,gray1993}---our contribution is wiring it into a KV
+kernel under a proof--kernel contract. The scale
+$s=\mathrm{amax}_{\mathrm{blk}}/(Q-\tfrac12)$ guarantees no clipping, the premise
+of: residuals are sub-Gaussian with proxy exactly the variance $s^2/12$, so the
+logit error has proxy $\varsigma^2_t=\tfrac1d\sum_c q_c^2 s_{c,t}^2/12$,
+computable from stored scales and the current query alone---\textbf{no witness
+storage}. With $\delta_{\mathrm{loc}}=\delta_{\mathrm{req}}/(L\cdot H\cdot T)$,
+$|\varepsilon_t|\le u_t=\sqrt{2\varsigma_t^2\log(2S/\delta_{\mathrm{loc}})}$
+jointly, and Theorem~\ref{thm:eform} propagates $A=\sum_t\tilde p_te^{u_t}$. A few
+outlier RoPE pairs kept in FP16 (16.1 B/token/head) are the single largest
+coverage lever.
+
+\textbf{Adaptivity scope, and its stress test.} The argument treats $q$ as
+independent of the dither: exact for \emph{non-adaptive} queries (prefill, fixed
+trajectories). In free-running decoding $q_t$ is a function of the very residuals
+being bounded; no union bound repairs this. Tier A is unaffected (worst-case over
+all queries), and all gating results below are Tier-A-driven. For Tier B we ran
+the adaptive stress test the scope statement calls for: 50 prompts $\times$ 20
+dither seeds on Qwen2.5-7B (prefill 4096, decode 64), i.e.\ 1000 free-running
+adaptive requests plus 1000 teacher-forced controls,
+$100{,}352{,}000$ monitored (step, layer, q-head) cells in total. Violations:
+\textbf{0/1000} requests at $\delta_{\mathrm{req}}{=}10^{-2}$ (numeric tolerance
+$10^{-9}$; all zero-tolerance residuals have margin $\le1.8\times10^{-13}$, i.e.\
+double rounding, reported as such). The adaptivity is real, not nominal: 62.9\% of
+free trajectories diverge from the fp16 baseline (median divergence at step 22),
+and the worst observed TV-to-bound ratio is 0.536. By rule of three, the one-sided
+95\% upper bound on the per-request violation rate is 0.3\%. We label this
+\emph{validation, not proof}; a martingale analysis that would convert it into a
+theorem is future work.
+
+\textbf{Saturation and a measured non-tightening.} The meter is
+$\min(1,\tfrac12(A^2-1))$; above saturation only the risk score remains. A
+two-sided companion bound $\tfrac12(A/A^- - A^-/A)$, $A^-=\sum_t\tilde
+p_te^{-c_t}$, provably shrinks a single-spike overshoot from quadratic to
+linear---but measured on real activations it changes no operating point (coverage
+$0.445\to0.446$; massive activations are \emph{channel}-level, so many $c_t$ blow
+up together and $A^-$ collapses). We report the theorem and its empirical
+non-benefit together.
+
+\section{System Design: Observatory, Contract, Gate}
+\label{sec:sys}
+\begin{figure}[t]\centering
+\includegraphics[width=0.99\linewidth]{figs/f7_architecture}
+\caption{The observatory: write-time witness; one fused decode pass computes
+output and meter (LSE-merged across KV splits); the gate repairs at block
+granularity from an exact backing store and zeroes repaired witnesses; SGLang
+integration is bit-identical when off.}\label{fig:f7}
+\end{figure}
+
+\textbf{Architecture.} The meter rides existing data paths: block-wise scales
+make the variance proxy token independent within a tile, collapsing the
+accumulator to one scalar per query times the softmax row sum; the certificate is
+a softmax-weighted average exactly like the output, so it merges across split-KV
+partitions under the same LSE weights---no second scan. Once storage is
+quantized, the scales the certificate needs were already loaded for
+dequantization: its marginal cost collapses from $+11.9\%$ (fp16 store) to
+$+0.35\%$ (quantized store, $S{=}4096$ microbenchmark).
+
+\textbf{Proof--kernel contract.} A contract test suite enforces that kernels
+produce the error distribution the theorems assume, and it repeatedly caught real
+defects: quantizing with an fp32 scale while storing FP16 broke
+$|\mathrm{err}|\le s/2$ in 1639 places; an early read path drew a different
+dither stream than the write path. CUDA-graph replay is bit-identical with a
+certificate at every captured step. The contract-compliant research kernel runs
+at $5.41\times$ an fp16 baseline (dither reconstruction dominates)---a
+kernel-level figure that end-to-end serving shows badly overstates deployment
+cost (\S\ref{sec:eval-serving}).
+
+\textbf{Gating.} When fallback is enabled and the meter exceeds $\tau$, exact
+values are paged in from a CPU-resident FP16 backing store. This gate-enabled
+mode therefore carries a full exact CPU copy; the zero-copy, zero-page-in claim
+applies only to requests that remain on the certified fast path. The certificate
+is block decomposable, so repair pages in
+blocks by their contribution: the median fallback needs \emph{one} block, cutting
+paging traffic $128\times$. Fallback is discriminative, not just sound: on the
+27.3\% of cases it selects, error drops $27.6\times$ after repair. At $m{=}16$
+outlier pairs a zero-fallback operating point appears (coverage 1.000, max meter
+0.086 on real activations, $2.3\times$ margin).
+
+\section{Implementation in SGLang}
+\label{sec:impl}
+The integration is three env-guarded patches, bit-identical to upstream when
+disabled: a ${\sim}500$-line Triton decode patch, a 155-line extend patch, and a
+327-line serving patch (paged pool, cell-size accounting, backend selection).
+Storage is paged per token-slot with per-token group scales ($0.87\times$ the
+output error of block scales on real activations) and slot-keyed dither counters,
+so paging and prefix sharing never break reconstruction. The write-path Triton
+kernel is $82\times$ a torch reference (63.7 to 575.9 tok/s end to end---the
+torch version would dominate decode latency). The packed store's repair path is
+guarded by the same acceptance discipline as the meters; its most instructive
+defect was a backing store that stayed silently empty while every smoke test
+passed---green pipelines do not imply correct data, and the verification chain
+that caught it is part of the artifact.
+
+Two engineering limits are stated up front. Certificate telemetry is
+incompatible with CUDA-graph capture in the current integration (a host-side
+\texttt{kv\_indptr.item()} sync), so cert-on serving runs graph-off; the
+graph-compatible path is kernel work, not design work. And on one 4-KV-head model
+(Qwen2.5-7B) the cert-on decode path shows an anomalous $9\times$ TPOT
+amplification at 30k context that does not reproduce on Llama-3.1-8B; we report
+it as an open engineering item rather than folding it into any headline.
+
+\section{Evaluation}
+\label{sec:eval}
+\textbf{Setup and run counts.} Risk--coverage: Qwen2.5-7B, Mistral-7B,
+Yi-1.5-6B~\cite{qwen25,mistral7b,yi2024}, three domains, 8k context (Yi at its 4k
+limit), online block-wise scaling, 8-bit K$+$V, $\tau_K{=}0.2$, KV-head
+any-of-$G$. Serving experiments run on RTX~4090 (SGLang 0.5.9) and 8$\times$H200
+143\,GB (SGLang 0.5.13); capacity and throughput are medians of 3 runs; RULER
+quality points are single benchmark-scale runs with per-sample paired bootstrap
+for differences; the memory--throughput frontier and 70B/72B ladder points are
+single runs for cost reasons---each such caption says so. Quality repeatability
+was additionally checked on three disjoint slices (means 79.3/87.2/83.4 for
+fp16), with every directional conclusion reproducing on each slice.
+
+\subsection{Risk--Coverage of the Certificate}
+\label{sec:eval-cov}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Joint K$+$V step coverage vs.\ $\delta_{\mathrm{req}}$; deterministic
+tanh bound at $\delta{=}0$. Single run per cell.}\label{tab:riskcov}
+\begin{tabular}{llcccc}
+\toprule
+Model & Domain & $10^{-4}$ & $10^{-2}$ & $5{\times}10^{-2}$ & tanh \\
+\midrule
+Qwen2.5-7B & natural & 0.792 & 0.809 & 0.814 & 0.167 \\
+Qwen2.5-7B & code    & 0.772 & 0.796 & 0.803 & 0.118 \\
+Qwen2.5-7B & needle  & 0.802 & 0.810 & 0.815 & 0.485 \\
+Mistral-7B & natural & 0.792 & 0.793 & 0.793 & 0.520 \\
+Mistral-7B & code    & 0.756 & 0.760 & 0.760 & 0.372 \\
+Mistral-7B & needle  & 0.649 & 0.653 & 0.654 & 0.513 \\
+Yi-1.5-6B & natural & 0.557 & 0.559 & 0.559 & 0.141 \\
+Yi-1.5-6B & code    & 0.539 & 0.544 & 0.545 & 0.121 \\
+Yi-1.5-6B & needle  & 0.645 & 0.648 & 0.650 & 0.417 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Coverage over the nine model$\times$domain cells is \textbf{54.4--81.0\%} at
+$\delta_{\mathrm{req}}{=}10^{-2}$ against 11.8--52.0\% for the deterministic tanh
+bound---a \textbf{28.7--77.0\%} relative page-in reduction---and tightening
+$\delta$ by $500\times$ costs at most 3.2\,pp (median 0.47\,pp): the gain is not
+bought by relaxing the failure probability. Yi is our weakening result, reported
+in full: its 54.4--64.8\% coverage stems from block-level scaling interacting
+with diffuse channel energy, disappears under per-token scaling (where Yi is
+\emph{easier} than Qwen), and contributes a third zero-violation family. Zero
+violations hold across both certificates, all $\delta$ levels and 200 dither
+seeds on fixed trajectories, and across the 1000-request adaptive stress test of
+\S\ref{sec:tierb}. A real packed store measures a 43.3\% memory saving with
+\texttt{torch.cuda.memory\_allocated}.
+
+\subsection{Architectural and Fast-Path Comparison with Runtime-Certified Attention}
+\label{sec:eval-rc}
+The closest prior system~\cite{runtime_certified_2026} also computes a runtime
+bound and gates on it. We reproduced it at the HF/SDPA level from the paper's
+specification (deviations---bf16 weights, corpus, RULER-4096---are declared in
+the artifact), with reproduction fidelity checks: its Rung-3 trigger rate is
+1.02\% of head-steps (same order as reported), its $K^*{=}117.3$ sits near the
+theoretical cap---confirming the paper's own short-context saturation---and its
+certified path perplexity is bit-identical to dense. In the same frame, paired
+over 8 windows of Llama-3.1-8B at ctx 8192: $\Delta$ppl vs.\ dense is
+\textbf{$+0.0059$} for the reproduction and \textbf{$+0.0123$} for WitCert (both
+neutral), and all three systems score an identical 0.9924 on seven RULER-4096
+tasks. Serving-stack throughput is not directly comparable. Table~\ref{tab:cost}
+is therefore a certified-fast-path resource ledger; \S\ref{sec:eval-quality}
+reports fallback-enabled WitCert.
+
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{2.0pt}
+\caption{Certified-fast-path ledger (7B, H200; GPU KV bytes relative to fp16;
+WitCert throughput median of 3). This is not the fallback-enabled service cost;
+see Table~\ref{tab:gated}. RC is our HF-level reproduction, so its throughput is
+not cross-stack comparable and is left blank.}
+\label{tab:cost}
+\begin{tabular}{lccccc}
+\toprule
+Mode & GPU KV & CPU exact & Fast PCIe & tok/s & Pass \\
+\midrule
+fp16              & 1.000 & 0 & 0 & 601.5 & --- \\
+RC fast path      & 0.563 & 1.0 & 264\,MB/req & --- & --- \\
+WitCert certified & \textbf{0.531} & \textbf{0} & \textbf{0} & 472.0 & 0.752 \\
+\ + bypass $m{=}4$ & 0.594 & 0 & 0 & 469.8 & \textbf{0.946} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+The conditioning in Table~\ref{tab:cost} is essential. A WitCert request that
+certifies remains entirely on GPU and needs neither an exact CPU copy nor PCIe
+traffic. A deployment that promises fallback must retain the full CPU exact copy;
+when its gate fires, the current non-persistent packed repair path transfers
+2.81/3.58\,GiB per request (P50/P95, Table~\ref{tab:gated}), over ten times the
+reproduction's 264\,MB fast-path traffic. Thus we claim lower certified-fast-path
+cost, \emph{not} lower present-day gated traffic. A request-level persistent
+repair cache is required to close that systems gap. The architectural differences
+remain: a data-dependent bound versus a worst-case one; a universal witness for
+arbitrary cache-preserving quantizers versus a fixed precision ladder; an
+adaptive-safe deterministic tier; a proof--kernel contract with machine-checked
+theorems; and closed-loop gating inside a production serving stack.
+
+\subsection{Quality and Path Integrity on the Real Packed Store}
+\label{sec:eval-quality}
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{2.3pt}
+\caption{End-to-end evaluation on the \emph{real} packed store: six hard RULER
+tasks $\times$ 25, Qwen2.5-7B, single benchmark run with paired bootstrap. CPU
+exact is relative to fp16; page-in is per-request P50/P95.}\label{tab:gated}
+\begin{tabular}{lcccc}
+\toprule
+Configuration & avg & zeros & CPU exact & page-in/req \\
+\midrule
+fp16                         & 78.67 & 19 & 0 & 0 \\
+packed int8, no gate         & 78.83 & 19 & 0 & 0 \\
+packed int8 $+$ gate         & \textbf{78.83} & 19 & 1.0 & 2.81/3.58\,GiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:gated} validates the complete execution path---packed certified
+storage, fused meter kernel, CPU backing, gate and repair---end to end. It is a
+\emph{path-integrity result, not a quality-rescue result}: the safe packed int8
+configuration already matches fp16 without gating, and the gate leaves its score
+unchanged (78.83 vs.\ 78.67 fp16). Coverage at $\tau{=}0.2$ is 0.931--0.935.
+The 2.81\,GiB P50 page-in is the cost of non-persistent repair in the current
+packed store; a request-level repair cache is the identified optimization, and
+the measured distribution bounds its potential benefit.
+
+The earlier simulated-quantization protocol survives as an ablation and for
+baselines that only exist there: on RULER-4k (1300 samples) the deployment
+configuration scores 94.42 vs.\ fp16 94.30 at a computed 46.5\% K$+$V byte
+budget (Expected Attention~\cite{expectedattention2025}, the strongest baseline,
+scores 93.88 at a 40.1\% token budget---units are not cross-comparable) (the $+0.53$ gap to the strongest kvpress~\cite{kvpress2024} baseline is
+not significant, $p\approx0.12$ paired), while SnapKV and
+KnormPress~\cite{knormpress2024} collapse under the query-agnostic
+protocol---the motivating failure mode. On LongBench-E~\cite{longbench2024}, 14
+of 15 length buckets hold quality. Dither itself is quality neutral ($1.01\times$
+vs.\ same-width RTN).
+
+Meter-driven repair also fixes \emph{broken} schemes at benchmark scale: raw-cast
+fp8 collapses to 22.8 and returns to 79.7 under risk-ranked gating; kivi-2bit
+looks harmless on the average (73.7 vs.\ 79.3 uncompressed) while hiding a
+significant silent tail ($-8.1$ $[-13.8,-2.6]$ paired), fully repaired at
+$\tau{=}0.2$;
+the safe int8 scheme pays $3.4\times$ less page-in than the broken fp8 one.
+Incremental persistent repair is essential: naive re-paging costs 1267\,GiB where
+filtering repaired slots costs 30.9\,GiB ($41\times$).
+
+\subsection{Serving: Capacity, Throughput, Frontier}
+\label{sec:eval-serving}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{SGLang serving (4090, batch 16$\times$64 tok; capacity/throughput median
+of 3; coverage full-sample under request-level
+$\delta_{\mathrm{loc}}=\delta_{\mathrm{req}}/(LHT)$).}\label{tab:serving}
+\begin{tabular}{llrrc}
+\toprule
+Model & Config & KV capacity & Tok/s & Cov.\ \\
+\midrule
+1.5B & fp16 & 650,368 & 686.8 & --- \\
+1.5B & WitCert int8 & \textbf{1,224,240} (1.88$\times$) & 511.8 & 0.812 \\
+1.5B & \ + bypass $m{=}4$ & 1,095,360 (1.68$\times$) & 436.1 & \textbf{0.940} \\
+7B & fp16 & 114,128 & 421.7 & --- \\
+7B & WitCert int8 & \textbf{214,832} (1.88$\times$) & 347.8 & 0.753 \\
+7B & \ + bypass $m{=}4$ & 192,224 (1.68$\times$) & 311.5 & \textbf{0.946} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:serving}: the certified cache holds $1.88\times$ more KV tokens at
+the same memory ($1.68\times$ with bypass); quantization costs $0.75$--$0.82\times$
+in throughput---kernel-level ratios badly overstate deployment cost---and the
+certificate's marginal cost is 2--16\% on these 64-token requests, near free on
+long sequences.
+
+The memory--throughput frontier (H200, 1024-in/256-out, single run, declared):
+fp16 scales 203${\to}$14{,}324 tok/s from concurrency 1 to 512, WitCert
+155${\to}$6{,}207. The $0.43\times$ at $c{=}512$ is the \emph{most adversarial}
+operating point---short requests at high concurrency amplify the fixed per-token
+cost while the capacity advantage sits idle (fp16 never hits its capacity wall
+here). The same batch at single stream is $0.78\times$, and under tp2 WitCert
+\emph{overtakes} (338.4 vs.\ 287.3 tok/s): in communication-bound segments the
+smaller KV reads win. Throughput leadership, where it exists, comes from the
+capacity-bound segment, and we say so rather than averaging the regimes.
+
+\subsection{Scale: 7B--72B, TP, GPU Generations}
+\label{sec:eval-scale}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Scale ladder (8$\times$H200). Capacity ratio is WitCert/fp16 at equal
+memory. 70B/72B points single run (cost); others median of 3.}\label{tab:scale}
+\begin{tabular}{llccc}
+\toprule
+Model & Parallel & Capacity ratio & Thr.\ ratio & $\delta$-curve \\
+\midrule
+7B  & tp1 & 1.8824$\times$ & 0.78$\times$ & zero-violation \\
+14B & tp1 & 1.8824$\times$ & 0.66$\times$ & zero-violation \\
+32B & tp1 & 1.8824$\times$ & 0.70$\times$ & zero-violation \\
+7B  & tp2 & 1.8824$\times$ & 1.18$\times$ & --- \\
+70B & tp4 & 1.8824$\times$ & 0.79$\times$ & --- \\
+72B & tp1$^\dagger$ & --- & --- & cov.\ 25.5--29.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The capacity ratio \textbf{1.8824$\times$} is bit-invariant across 7B/14B/32B,
+under tp2 and tp4, at 70B, and across GPU generations (4090 vs.\ H200)---it is
+determined by storage structure, not by scale, and coverage agrees with the 4090
+within 0.3\,pp cell by cell (7B with bypass identical to four digits, 0.9457).
+The 72B row is a weakening result reported in full: coverage drops to
+25.5--29.8\% (zero violations), significantly below the 54--81\% of 7B--32B and
+of the same type as Yi's block-scaling interaction. Long-context serving cost is
+proportionally stable: on native-128k Llama-3.1-8B, witcert TTFT is
+$1.84\times{\to}1.89\times$ and TPOT $1.47\times{\to}1.49\times$ from 8k to
+32k---the ratio does not deteriorate with sequence length.
+
+\subsection{Native 128k}
+\label{sec:eval-128k}
+Our earlier 128k result (1.5B model, YaRN~\cite{yarn2024}) showed coverage
+declining to 26.6--41.3\%, faster than the $\sqrt{\log S}$ radius predicts. The
+H200 campaign localizes that decline: on Llama-3.1-8B with a \emph{native} 128k
+window, needle coverage is \textbf{77.0/77.1/77.0\%} at 8k/32k/128k (natural-text
+0.717/0.738/0.714), flat in length with zero violations, while the tanh
+reference collapses (0.399${\to}$0.137). The decline is a property of YaRN
+extrapolation statistics, not of long context per se; both results are kept, each
+with its scope.
+
+\section{Analysis: Where Compression Actually Fails}
+\label{sec:analysis}
+\textbf{What the certificate does and does not guarantee.} The formal object is a
+local per-(layer, head, step) TV bound; end-task quality also passes through
+residual streams, MLPs and later layers. Every ``quality floor restored''
+statement is an empirical benchmark outcome of meter-driven gating, never a
+corollary of the bound.
+
+\textbf{Mechanism: no critical layer.} Polluting any \emph{single} layer with
+kivi-2bit loses nothing (0/28 over a full sweep); polluting all layers scores
+0.958. Observable failure is purely cross-layer accumulation---which explains
+both why aggressive schemes survive on structure (KIVI distorts 21.9\% of steps
+yet retrieves 95.8\%) and why any per-step bound must be conservative for them;
+it motivates request-level gating and the open problem of multi-layer composed
+certificates.
+
+\textbf{Bound shapes are regime dependent.} Implementing the competitor's
+$\tanh(\max_t\Delta_t)$ shape in the same kernel: both gates restore quality, but
+in the loose-witness regime det-tanh is $2.5$--$5.2\times$ cheaper in traffic (it
+is capped; the e-form is exponentially amplified by one large $c$), while the
+e-form dominates for the controlled quantizer (54.4--81.0\% vs.\ 11.8--52.0\%
+coverage). We report this partially competitor-favouring result as is.
+
+\section{Limitations and Scope}
+\label{sec:limits}
+We do not enter the compression-ratio contest; the claim is the
+guarantee-plus-observability regime on decode-bound long context. Tier B's
+adaptive-decoding guarantee is validated (0/1000, \S\ref{sec:tierb}), not proved;
+the martingale version is open. The universal witness carries no per-step signal
+below 8 bits. Certificate telemetry currently requires graph-off serving, and one
+4-KV-head model shows an unexplained cert-on TPOT anomaly at 30k
+(\S\ref{sec:impl}); both are engineering items, stated rather than averaged
+away. The 72B coverage drop and the Yi block-scaling interaction are open
+tightening problems. Eviction and latent caches store no per-token
+reconstruction and are outside Tier A's scope. Single-run points are declared in
+each caption; zero-violation counts carry finite-sample meaning only (rule of
+three at the stated $n$).
+
+\section{Related Work and Conclusion}
+\label{sec:related}
+Low-rank and sketching methods compress the pre-RoPE representation or ignore
+RoPE outright~\cite{palu2025,kqsvd2025,balancekv2025,compactor2025}; RoPE-aware
+methods carry no guarantee~\cite{rap2026,elitekv2025,kvlatent2025,blockgtq2026};
+a rigidity proposition (supplementary material) explains this split: static RoPE-equivariant
+linear compression is exactly frequency-pair selection. Our primary interlocutor
+is Runtime-Certified Quantized Attention~\cite{runtime_certified_2026}, compared
+architecturally and on certified-fast-path resources in \S\ref{sec:eval-rc}. On
+the competitive map:
+RaBitQCache~\cite{rabitqcache2026}, KVQuant~\cite{kvquant2024},
+KVarN~\cite{kvarn2026}, CommVQ~\cite{commvq2025}; the minimax analysis
+of~\cite{riskkv2026} likewise argues for budgeting against the observed query
+distribution. Our request-level budget speaks the language of distribution-free
+UQ~\cite{vovk2005,angelopoulos2021}, but the guarantees are not interchangeable:
+split conformal yields \emph{marginal} coverage over exchangeable requests and
+needs true-TV calibration (one uncompressed forward per point), whereas the meter
+is a per-request \emph{conditional} statement with no calibration set---which
+matters exactly because compression fails out of distribution.
+
+A sound runtime meter turns KV-cache quantization from an open-loop bet into an
+observable, gateable system quantity: any cache-preserving scheme is measured in
+live serving, broken schemes are empirically repaired at benchmark scale in the
+observatory path, and the real packed path is validated end to end without
+claiming a quality rescue that the safe int8 baseline does not need. Analysis
+with the meter locates the real failure mechanism in cross-layer accumulation.
+Trading an explicit request-level risk budget for coverage reduces the page-in
+rate of a sound deterministic bound by 28.7--77.0\% relative at
+quality-neutral \emph{accuracy}. The certified fast path holds $1.88\times$
+capacity from 7B to 70B without a CPU exact copy; fallback-enabled service
+currently retains that copy and pays 2.81/3.58\,GiB per request (P50/P95), while
+throughput is 0.43--0.82$\times$ fp16 outside the communication-bound tp2 point.
+The guarantees, counterexamples and retractions are machine- or guard-checked
+artifacts.
+
+\bibliography{refs}
+\bibliographystyle{mlsys2026}
+
+\end{document}

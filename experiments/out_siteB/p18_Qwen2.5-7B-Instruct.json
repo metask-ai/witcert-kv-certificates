@@ -1,0 +1,12 @@
+{
+ "stats": {
+  "D": 0.03722231079931973,
+  "T": 0.0,
+  "violD": 0,
+  "violT": 0,
+  "kvD": 0.0018136160714285715,
+  "kvT": 0.0
+ },
+ "docs": 6,
+ "note": "fp8_e4m3 native, deterministic certs"
+}

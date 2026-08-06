@@ -1,0 +1,5 @@
+{
+ "release": "p1-kv-certificates",
+ "generated_by": "tools/make_release.py",
+ "version": "v0.13"
+}

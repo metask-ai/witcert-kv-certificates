@@ -1,0 +1,247 @@
+\begin{thebibliography}{36}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{01.AI}(2024)]{yi2024}
+{01.AI}.
+\newblock Yi: Open foundation models by {01.AI}.
+\newblock \emph{arXiv:2403.04652}, 2024.
+
+\bibitem[Angelopoulos \& Bates(2021)Angelopoulos and Bates]{angelopoulos2021}
+Angelopoulos, A.~N. and Bates, S.
+\newblock A gentle introduction to conformal prediction and distribution-free
+  uncertainty quantification.
+\newblock \emph{arXiv:2107.07511}, 2021.
+
+\bibitem[Bai et~al.(2024)Bai, Lv, Zhang, Lyu, Tang, Huang, Du, Liu, Zeng, Hou,
+  Dong, Tang, and Li]{longbench2024}
+Bai, Y., Lv, X., Zhang, J., Lyu, H., Tang, J., Huang, Z., Du, Z., Liu, X.,
+  Zeng, A., Hou, L., Dong, Y., Tang, J., and Li, J.
+\newblock {LongBench}: A bilingual, multitask benchmark for long context
+  understanding.
+\newblock In \emph{ACL}, 2024.
+\newblock arXiv:2308.14508.
+
+\bibitem[Calver(2026)]{runtime_certified_2026}
+Calver, D.
+\newblock Runtime-certified bounded-error quantized attention.
+\newblock \emph{arXiv:2605.20868}, 2026.
+
+\bibitem[Chang et~al.(2025)Chang, Lin, Lin, Chen, Hu, Wang, Huang, Ceze,
+  Abdelfattah, and Wu]{palu2025}
+Chang, C.-C., Lin, W.-C., Lin, C.-Y., Chen, C.-Y., Hu, Y.-F., Wang, P.-S.,
+  Huang, N.-C., Ceze, L., Abdelfattah, M.~S., and Wu, K.-C.
+\newblock Palu: Compressing {KV}-cache with low-rank projection.
+\newblock In \emph{ICLR}, 2025.
+\newblock arXiv:2407.21118.
+
+\bibitem[Chari \& Van~Durme(2025)Chari and Van~Durme]{compactor2025}
+Chari, V. and Van~Durme, B.
+\newblock Compactor: Calibrated query-agnostic {KV} cache compression with
+  approximate leverage scores.
+\newblock \emph{arXiv:2507.08143}, 2025.
+
+\bibitem[de~Moura \& Ullrich(2021)de~Moura and Ullrich]{lean4}
+de~Moura, L. and Ullrich, S.
+\newblock The {Lean} 4 theorem prover and programming language.
+\newblock In \emph{CADE-28}, 2021.
+
+\bibitem[Devoto et~al.(2024)Devoto, Zhao, Scardapane, and
+  Minervini]{knormpress2024}
+Devoto, A., Zhao, Y., Scardapane, S., and Minervini, P.
+\newblock A simple and effective {$L_2$} norm-based strategy for {KV} cache
+  compression.
+\newblock \emph{arXiv:2406.11430}, 2024.
+
+\bibitem[Devoto et~al.(2025)Devoto, Jeblick, and
+  J{\'e}gou]{expectedattention2025}
+Devoto, A., Jeblick, M., and J{\'e}gou, S.
+\newblock Expected attention: {KV} cache compression by estimating attention
+  from future queries distribution.
+\newblock \emph{arXiv:2510.00636}, 2025.
+
+\bibitem[Gray \& Stockham(1993)Gray and Stockham]{gray1993}
+Gray, R.~M. and Stockham, T.~G.
+\newblock Dithered quantizers.
+\newblock \emph{IEEE Transactions on Information Theory}, 39\penalty0
+  (3):\penalty0 805--812, 1993.
+
+\bibitem[Haverbeck et~al.(2026)Haverbeck, Amo~Alonso, Posada-Moreno, Trimpe,
+  and Pavone]{riskkv2026}
+Haverbeck, L., Amo~Alonso, C., Posada-Moreno, A.~F., Trimpe, S., and Pavone, M.
+\newblock The risk of {KV} cache compression.
+\newblock \emph{arXiv:2607.01520}, 2026.
+
+\bibitem[Hooper et~al.(2024)Hooper, Kim, Mohammadzadeh, Mahoney, Shao, Keutzer,
+  and Gholami]{kvquant2024}
+Hooper, C., Kim, S., Mohammadzadeh, H., Mahoney, M.~W., Shao, Y.~S., Keutzer,
+  K., and Gholami, A.
+\newblock {KVQuant}: Towards 10 million context length {LLM} inference with
+  {KV} cache quantization.
+\newblock \emph{arXiv:2401.18079}, 2024.
+
+\bibitem[Hsieh et~al.(2024)Hsieh, Sun, Kriman, Acharya, Rekesh, Jia, Zhang, and
+  Ginsburg]{ruler2024}
+Hsieh, C.-P., Sun, S., Kriman, S., Acharya, S., Rekesh, D., Jia, F., Zhang, Y.,
+  and Ginsburg, B.
+\newblock {RULER}: What's the real context size of your long-context language
+  models?
+\newblock In \emph{COLM}, 2024.
+\newblock arXiv:2404.06654.
+
+\bibitem[Jiang et~al.(2023)Jiang, Sablayrolles, Mensch, Bamford, Chaplot,
+  de~las Casas, Bressand, Lengyel, Lample, Saulnier, Lavaud, Lachaux, Stock,
+  Le~Scao, Lavril, Wang, Lacroix, and El~Sayed]{mistral7b}
+Jiang, A.~Q., Sablayrolles, A., Mensch, A., Bamford, C., Chaplot, D.~S., de~las
+  Casas, D., Bressand, F., Lengyel, G., Lample, G., Saulnier, L., Lavaud,
+  L.~R., Lachaux, M.-A., Stock, P., Le~Scao, T., Lavril, T., Wang, T., Lacroix,
+  T., and El~Sayed, W.
+\newblock Mistral 7{B}.
+\newblock \emph{arXiv:2310.06825}, 2023.
+
+\bibitem[Kim et~al.(2025)Kim, Kim, Kwon, Lee, Yun, and Song]{kvzip2025}
+Kim, J.-H., Kim, J., Kwon, S., Lee, J.~W., Yun, S., and Song, H.~O.
+\newblock {KVzip}: Query-agnostic {KV} cache compression with context
+  reconstruction.
+\newblock In \emph{NeurIPS}, 2025.
+\newblock arXiv:2505.23416.
+
+\bibitem[Kochetkova et~al.(2025)Kochetkova, Sheth, Han, Zandieh, and
+  Kapralov]{balancekv2025}
+Kochetkova, E., Sheth, K., Han, I., Zandieh, A., and Kapralov, M.
+\newblock Streaming attention approximation via discrepancy theory.
+\newblock \emph{arXiv:2502.07861}, 2025.
+
+\bibitem[Lesens et~al.(2025)Lesens, Rakhshan, and Rabusseau]{kqsvd2025}
+Lesens, D., Rakhshan, B.~T., and Rabusseau, G.
+\newblock {KQ-SVD}: Compressing the {KV} cache with provable guarantees on
+  attention fidelity.
+\newblock \emph{arXiv:2512.05916}, 2025.
+
+\bibitem[Li et~al.(2025)Li, Zhang, Hassan, Chafekar, Cai, Ren, Guo, Karimzadeh,
+  Reed, Wang, and Gan]{commvq2025}
+Li, J., Zhang, Y., Hassan, M.~Y., Chafekar, T., Cai, T., Ren, Z., Guo, P.,
+  Karimzadeh, F., Reed, C., Wang, C., and Gan, C.
+\newblock {CommVQ}: Commutative vector quantization for {KV} cache compression.
+\newblock In \emph{ICML}, 2025.
+\newblock arXiv:2506.18879.
+
+\bibitem[Li et~al.(2026)Li, Dong, Zhang, Shi, Lu, and Du]{rabitqcache2026}
+Li, W., Dong, J., Zhang, H., Shi, W., Lu, W., and Du, X.
+\newblock {RaBitQCache}: Rotated binary quantization for {KVCache} in long
+  context {LLM} inference.
+\newblock In \emph{ICML}, 2026.
+\newblock arXiv:2606.31519.
+
+\bibitem[Li et~al.(2024)Li, Huang, Yang, Venkitesh, Locatelli, Ye, Cai, Lewis,
+  and Chen]{snapkv2024}
+Li, Y., Huang, Y., Yang, B., Venkitesh, B., Locatelli, A., Ye, H., Cai, T.,
+  Lewis, P., and Chen, D.
+\newblock {SnapKV}: {LLM} knows what you are looking for before generation.
+\newblock In \emph{NeurIPS}, 2024.
+\newblock arXiv:2404.14469.
+
+\bibitem[Liang et~al.(2026)Liang, Zhang, and Jia]{blockgtq2026}
+Liang, F., Zhang, Y., and Jia, J.
+\newblock {RoPE}-aware bit allocation for {KV}-cache quantization.
+\newblock \emph{arXiv:2606.24033}, 2026.
+
+\bibitem[Lipshitz et~al.(1992)Lipshitz, Wannamaker, and
+  Vanderkooy]{lipshitz1992}
+Lipshitz, S.~P., Wannamaker, R.~A., and Vanderkooy, J.
+\newblock Quantization and dither: A theoretical survey.
+\newblock \emph{Journal of the Audio Engineering Society}, 40\penalty0
+  (5):\penalty0 355--375, 1992.
+
+\bibitem[Liu et~al.(2024)Liu, Yuan, Jin, Zhong, Xu, Braverman, Chen, and
+  Hu]{kivi2024}
+Liu, Z., Yuan, J., Jin, H., Zhong, S., Xu, Z., Braverman, V., Chen, B., and Hu,
+  X.
+\newblock {KIVI}: A tuning-free asymmetric 2bit quantization for {KV} cache.
+\newblock In \emph{ICML}, 2024.
+\newblock arXiv:2402.02750.
+
+\bibitem[Muller et~al.(2026)Muller, Bich, Boretti, Chang, Zhuang, and
+  Cavigelli]{kvarn2026}
+Muller, L.~K., Bich, P., Boretti, C., Chang, H.-M., Zhuang, J., and Cavigelli,
+  L.
+\newblock {KVarN}: Variance-normalized {KV}-cache quantization mitigates error
+  accumulation in reasoning tasks.
+\newblock \emph{arXiv:2606.03458}, 2026.
+
+\bibitem[{NVIDIA}(2024)]{kvpress2024}
+{NVIDIA}.
+\newblock {kvpress}: {LLM} {KV} cache compression made easy.
+\newblock \url{https://github.com/NVIDIA/kvpress}, 2024.
+
+\bibitem[Peng et~al.(2024)Peng, Quesnelle, Fan, and Shippole]{yarn2024}
+Peng, B., Quesnelle, J., Fan, H., and Shippole, E.
+\newblock {YaRN}: Efficient context window extension of large language models.
+\newblock In \emph{ICLR}, 2024.
+\newblock arXiv:2309.00071.
+
+\bibitem[{Qwen Team}(2024)]{qwen25}
+{Qwen Team}.
+\newblock {Qwen2.5} technical report.
+\newblock \emph{arXiv:2412.15115}, 2024.
+
+\bibitem[Salmon et~al.(2011)Salmon, Moraes, Dror, and Shaw]{philox2011}
+Salmon, J.~K., Moraes, M.~A., Dror, R.~O., and Shaw, D.~E.
+\newblock Parallel random numbers: As easy as 1, 2, 3.
+\newblock In \emph{SC}, 2011.
+
+\bibitem[Shi et~al.(2025)Shi, Li, Zhang, Liu, Qi, and Zhao]{kvlatent2025}
+Shi, L., Li, Z., Zhang, L., Liu, G., Qi, B., and Zhao, H.
+\newblock {KV-Latent}: Dimensional-level {KV} cache reduction with
+  frequency-aware rotary positional embedding.
+\newblock In \emph{ACL}, 2025.
+\newblock arXiv:2507.11273.
+
+\bibitem[Su et~al.(2021)Su, Lu, Pan, Murtadha, Wen, and Liu]{su2021roformer}
+Su, J., Lu, Y., Pan, S., Murtadha, A., Wen, B., and Liu, Y.
+\newblock {RoFormer}: Enhanced transformer with rotary position embedding.
+\newblock \emph{arXiv:2104.09864}, 2021.
+
+\bibitem[{The mathlib Community}(2020)]{mathlib2020}
+{The mathlib Community}.
+\newblock The {Lean} mathematical library.
+\newblock In \emph{CPP}, 2020.
+
+\bibitem[Vovk et~al.(2005)Vovk, Gammerman, and Shafer]{vovk2005}
+Vovk, V., Gammerman, A., and Shafer, G.
+\newblock \emph{Algorithmic Learning in a Random World}.
+\newblock Springer, 2005.
+
+\bibitem[Xin et~al.(2026)Xin, Lyu, Keyes, Ltaief, and Canini]{rap2026}
+Xin, J., Lyu, T., Keyes, D., Ltaief, H., and Canini, M.
+\newblock {RAP}: {KV}-cache compression via {RoPE}-aligned pruning.
+\newblock \emph{arXiv:2602.02599}, 2026.
+
+\bibitem[Xu et~al.(2024)Xu, Jie, Dong, Wang, Lu, Zhou, Saha, Xiong, and
+  Sahoo]{think2024}
+Xu, Y., Jie, Z., Dong, H., Wang, L., Lu, X., Zhou, A., Saha, A., Xiong, C., and
+  Sahoo, D.
+\newblock {ThinK}: Thinner key cache by query-driven pruning.
+\newblock \emph{arXiv:2407.21018}, 2024.
+
+\bibitem[Zhang et~al.(2023)Zhang, Sheng, Zhou, Chen, Zheng, Cai, Song, Tian,
+  R{\'e}, Barrett, Wang, and Chen]{h2o2023}
+Zhang, Z., Sheng, Y., Zhou, T., Chen, T., Zheng, L., Cai, R., Song, Z., Tian,
+  Y., R{\'e}, C., Barrett, C., Wang, Z., and Chen, B.
+\newblock {H2O}: Heavy-hitter oracle for efficient generative inference of
+  {LLMs}.
+\newblock In \emph{NeurIPS}, 2023.
+\newblock arXiv:2306.14048.
+
+\bibitem[Zhou et~al.(2025)Zhou, Song, Liu, Xi, Jin, Fan, Zhang, Li, and
+  Huang]{elitekv2025}
+Zhou, Y., Song, S., Liu, B., Xi, Z., Jin, S., Fan, X., Zhang, Z., Li, W., and
+  Huang, X.
+\newblock {EliteKV}: Scalable {KV} cache compression via {RoPE} frequency
+  selection and joint low-rank projection.
+\newblock \emph{arXiv:2503.01586}, 2025.
+
+\end{thebibliography}

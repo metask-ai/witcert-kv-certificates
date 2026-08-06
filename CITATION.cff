@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite the paper."
+title: "WitCert: Sound Runtime Risk Observability and Gating for KV-Cache Quantization"
+authors:
+  - given-names: Fanzhe
+    family-names: Wei
+    affiliation: Metask Lab
+  - given-names: Li
+    family-names: Liu
+    affiliation: Metask Lab
+  - given-names: Ziyang
+    family-names: Wang
+    affiliation: Metask Lab
+  - given-names: Chenyu
+    family-names: Wang
+    affiliation: Metask Lab
+repository-code: https://github.com/metask-ai/witcert-kv-certificates
+license: Apache-2.0
+# arxiv-id: (to appear — tools/backfill_arxiv_id.py 回填)

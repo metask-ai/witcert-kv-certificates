@@ -1,0 +1,305 @@
+\begin{thebibliography}{10}
+
+\bibitem{yi2024}
+{01.AI}.
+\newblock Yi: Open foundation models by {01.AI}.
+\newblock {\em arXiv:2403.04652}, 2024.
+
+\bibitem{angelopoulos2021}
+Anastasios~N. Angelopoulos and Stephen Bates.
+\newblock A gentle introduction to conformal prediction and distribution-free
+  uncertainty quantification.
+\newblock {\em arXiv:2107.07511}, 2021.
+
+\bibitem{longbench2024}
+Yushi Bai, Xin Lv, Jiajie Zhang, Hongchang Lyu, Jiankai Tang, Zhidian Huang,
+  Zhengxiao Du, Xiao Liu, Aohan Zeng, Lei Hou, Yuxiao Dong, Jie Tang, and
+  Juanzi Li.
+\newblock {LongBench}: A bilingual, multitask benchmark for long context
+  understanding.
+\newblock In {\em ACL}, 2024.
+\newblock arXiv:2308.14508.
+
+\bibitem{starkv2026}
+Priyansh Bhatnagar, Ashkan Moradifirouzabadi, Se-Hyun Yang, SeungJae Lee,
+  Jungwook Choi, and Mingu Kang.
+\newblock {STAR-KV}: Low-rank {KV} cache compression via soft thresholding for
+  adaptive rank control.
+\newblock {\em arXiv:2606.08382}, 2026.
+
+\bibitem{runtime_certified_2026}
+Dean Calver.
+\newblock Runtime-certified bounded-error quantized attention.
+\newblock {\em arXiv:2605.20868}, 2026.
+
+\bibitem{palu2025}
+Chi-Chih Chang, Wei-Cheng Lin, Chien-Yu Lin, Chong-Yan Chen, Yu-Fang Hu,
+  Pei-Shuo Wang, Ning-Chi Huang, Luis Ceze, Mohamed~S. Abdelfattah, and
+  Kai-Chiang Wu.
+\newblock Palu: Compressing {KV}-cache with low-rank projection.
+\newblock In {\em ICLR}, 2025.
+\newblock arXiv:2407.21118.
+
+\bibitem{compactor2025}
+Vivek Chari and Benjamin Van~Durme.
+\newblock Compactor: Calibrated query-agnostic {KV} cache compression with
+  approximate leverage scores.
+\newblock {\em arXiv:2507.08143}, 2025.
+
+\bibitem{flashattention2022}
+Tri Dao, Daniel~Y. Fu, Stefano Ermon, Atri Rudra, and Christopher R{\'e}.
+\newblock {FlashAttention}: Fast and memory-efficient exact attention with
+  {IO}-awareness.
+\newblock In {\em NeurIPS}, 2022.
+\newblock arXiv:2205.14135.
+
+\bibitem{flashdecoding2023}
+Tri Dao, Daniel Haziza, Francisco Massa, and Grigory Sizov.
+\newblock Flash-decoding for long-context inference.
+\newblock \url{https://pytorch.org/blog/flash-decoding/}, 2023.
+
+\bibitem{lean4}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean} 4 theorem prover and programming language.
+\newblock In {\em CADE-28}, 2021.
+
+\bibitem{deepseekr12025}
+{DeepSeek-AI}.
+\newblock {DeepSeek-R1}: Incentivizing reasoning capability in {LLMs} via
+  reinforcement learning.
+\newblock {\em arXiv:2501.12948}, 2025.
+
+\bibitem{expectedattention2025}
+Alessio Devoto, Maximilian Jeblick, and Simon J{\'e}gou.
+\newblock Expected attention: {KV} cache compression by estimating attention
+  from future queries distribution.
+\newblock {\em arXiv:2510.00636}, 2025.
+
+\bibitem{knormpress2024}
+Alessio Devoto, Yu~Zhao, Simone Scardapane, and Pasquale Minervini.
+\newblock A simple and effective {$L_2$} norm-based strategy for {KV} cache
+  compression.
+\newblock {\em arXiv:2406.11430}, 2024.
+
+\bibitem{gray1993}
+Robert~M. Gray and Thomas~G. Stockham.
+\newblock Dithered quantizers.
+\newblock {\em IEEE Transactions on Information Theory}, 39(3):805--812, 1993.
+
+\bibitem{riskkv2026}
+Lukas Haverbeck, Carmen Amo~Alonso, Andres~Felipe Posada-Moreno, Sebastian
+  Trimpe, and Marco Pavone.
+\newblock The risk of {KV} cache compression.
+\newblock {\em arXiv:2607.01520}, 2026.
+
+\bibitem{kvquant2024}
+Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, Michael~W. Mahoney,
+  Yakun~Sophia Shao, Kurt Keutzer, and Amir Gholami.
+\newblock {KVQuant}: Towards 10 million context length {LLM} inference with
+  {KV} cache quantization.
+\newblock {\em arXiv:2401.18079}, 2024.
+
+\bibitem{ruler2024}
+Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, Shantanu Acharya, Dima Rekesh, Fei
+  Jia, Yang Zhang, and Boris Ginsburg.
+\newblock {RULER}: What's the real context size of your long-context language
+  models?
+\newblock In {\em COLM}, 2024.
+\newblock arXiv:2404.06654.
+
+\bibitem{mistral7b}
+Albert~Q. Jiang, Alexandre Sablayrolles, Arthur Mensch, Chris Bamford,
+  Devendra~Singh Chaplot, Diego de~las Casas, Florian Bressand, Gianna Lengyel,
+  Guillaume Lample, Lucile Saulnier, L{\'e}lio~Renard Lavaud, Marie-Anne
+  Lachaux, Pierre Stock, Teven Le~Scao, Thibaut Lavril, Thomas Wang,
+  Timoth{\'e}e Lacroix, and William El~Sayed.
+\newblock Mistral 7{B}.
+\newblock {\em arXiv:2310.06825}, 2023.
+
+\bibitem{kvzip2025}
+Jang-Hyun Kim, Jinuk Kim, Sangwoo Kwon, Jae~W. Lee, Sangdoo Yun, and Hyun~Oh
+  Song.
+\newblock {KVzip}: Query-agnostic {KV} cache compression with context
+  reconstruction.
+\newblock In {\em NeurIPS}, 2025.
+\newblock arXiv:2505.23416.
+
+\bibitem{balancekv2025}
+Ekaterina Kochetkova, Kshiteej Sheth, Insu Han, Amir Zandieh, and Michael
+  Kapralov.
+\newblock Streaming attention approximation via discrepancy theory.
+\newblock {\em arXiv:2502.07861}, 2025.
+
+\bibitem{vllm2023}
+Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu,
+  Joseph~E. Gonzalez, Hao Zhang, and Ion Stoica.
+\newblock Efficient memory management for large language model serving with
+  {PagedAttention}.
+\newblock In {\em SOSP}, 2023.
+\newblock arXiv:2309.06180.
+
+\bibitem{kqsvd2025}
+Damien Lesens, Beheshteh~T. Rakhshan, and Guillaume Rabusseau.
+\newblock {KQ-SVD}: Compressing the {KV} cache with provable guarantees on
+  attention fidelity.
+\newblock {\em arXiv:2512.05916}, 2025.
+
+\bibitem{commvq2025}
+Junyan Li, Yang Zhang, Muhammad~Yusuf Hassan, Talha Chafekar, Tianle Cai, Zhile
+  Ren, Pengsheng Guo, Foroozan Karimzadeh, Colorado Reed, Chong Wang, and
+  Chuang Gan.
+\newblock {CommVQ}: Commutative vector quantization for {KV} cache compression.
+\newblock In {\em ICML}, 2025.
+\newblock arXiv:2506.18879.
+
+\bibitem{rabitqcache2026}
+Wenhao Li, Jinhao Dong, Hailin Zhang, Wenhang Shi, Wei Lu, and Xiaoyong Du.
+\newblock {RaBitQCache}: Rotated binary quantization for {KVCache} in long
+  context {LLM} inference.
+\newblock In {\em ICML}, 2026.
+\newblock arXiv:2606.31519.
+
+\bibitem{snapkv2024}
+Yuhong Li, Yingbing Huang, Bowen Yang, Bharat Venkitesh, Acyr Locatelli,
+  Hanchen Ye, Tianle Cai, Patrick Lewis, and Deming Chen.
+\newblock {SnapKV}: {LLM} knows what you are looking for before generation.
+\newblock In {\em NeurIPS}, 2024.
+\newblock arXiv:2404.14469.
+
+\bibitem{blockgtq2026}
+Fengfeng Liang, Yuechen Zhang, and Jiaya Jia.
+\newblock {RoPE}-aware bit allocation for {KV}-cache quantization.
+\newblock {\em arXiv:2606.24033}, 2026.
+
+\bibitem{lipshitz1992}
+Stanley~P. Lipshitz, Robert~A. Wannamaker, and John Vanderkooy.
+\newblock Quantization and dither: A theoretical survey.
+\newblock {\em Journal of the Audio Engineering Society}, 40(5):355--375, 1992.
+
+\bibitem{kivi2024}
+Zirui Liu, Jiayi Yuan, Hongye Jin, Shaochen Zhong, Zhaozhuo Xu, Vladimir
+  Braverman, Beidi Chen, and Xia Hu.
+\newblock {KIVI}: A tuning-free asymmetric 2bit quantization for {KV} cache.
+\newblock In {\em ICML}, 2024.
+\newblock arXiv:2402.02750.
+
+\bibitem{kvarn2026}
+Lorenz~K. Muller, Philippe Bich, Chiara Boretti, Hyun-Min Chang, Jiawei Zhuang,
+  and Lukas Cavigelli.
+\newblock {KVarN}: Variance-normalized {KV}-cache quantization mitigates error
+  accumulation in reasoning tasks.
+\newblock {\em arXiv:2606.03458}, 2026.
+
+\bibitem{kvpress2024}
+{NVIDIA}.
+\newblock {kvpress}: {LLM} {KV} cache compression made easy.
+\newblock \url{https://github.com/NVIDIA/kvpress}, 2024.
+
+\bibitem{yarn2024}
+Bowen Peng, Jeffrey Quesnelle, Honglu Fan, and Enrico Shippole.
+\newblock {YaRN}: Efficient context window extension of large language models.
+\newblock In {\em ICLR}, 2024.
+\newblock arXiv:2309.00071.
+
+\bibitem{qwen25}
+{Qwen Team}.
+\newblock {Qwen2.5} technical report.
+\newblock {\em arXiv:2412.15115}, 2024.
+
+\bibitem{philox2011}
+John~K. Salmon, Mark~A. Moraes, Ron~O. Dror, and David~E. Shaw.
+\newblock Parallel random numbers: As easy as 1, 2, 3.
+\newblock In {\em SC}, 2011.
+
+\bibitem{kvlatent2025}
+Luohe Shi, Zuchao Li, Lefei Zhang, Guoming Liu, Baoyuan Qi, and Hai Zhao.
+\newblock {KV-Latent}: Dimensional-level {KV} cache reduction with
+  frequency-aware rotary positional embedding.
+\newblock In {\em ACL}, 2025.
+\newblock arXiv:2507.11273.
+
+\bibitem{su2021roformer}
+Jianlin Su, Yu~Lu, Shengfeng Pan, Ahmed Murtadha, Bo~Wen, and Yunfeng Liu.
+\newblock {RoFormer}: Enhanced transformer with rotary position embedding.
+\newblock {\em arXiv:2104.09864}, 2021.
+
+\bibitem{massive2024}
+Mingjie Sun, Xinlei Chen, J.~Zico Kolter, and Zhuang Liu.
+\newblock Massive activations in large language models.
+\newblock {\em arXiv:2402.17762}, 2024.
+
+\bibitem{quest2024}
+Jiaming Tang, Yilong Zhao, Kan Zhu, Guangxuan Xiao, Baris Kasikci, and Song
+  Han.
+\newblock Quest: Query-aware sparsity for efficient long-context {LLM}
+  inference.
+\newblock In {\em ICML}, 2024.
+\newblock arXiv:2406.10774.
+
+\bibitem{mathlib2020}
+{The mathlib Community}.
+\newblock The {Lean} mathematical library.
+\newblock In {\em CPP}, 2020.
+
+\bibitem{vovk2005}
+Vladimir Vovk, Alexander Gammerman, and Glenn Shafer.
+\newblock {\em Algorithmic Learning in a Random World}.
+\newblock Springer, 2005.
+
+\bibitem{witprobe-companion}
+Fanzhe Wei, Li~Liu, Ziyang Wang, and Chenyu Wang.
+\newblock Runtime observability for heterogeneous attention memory, 2026.
+\newblock Companion paper, submitted concurrently; artifact:
+  \url{https://github.com/metask-ai/witprobe-attention-memory} (arXiv id to
+  appear).
+
+\bibitem{streamingllm2024}
+Guangxuan Xiao, Yuandong Tian, Beidi Chen, Song Han, and Mike Lewis.
+\newblock Efficient streaming language models with attention sinks.
+\newblock In {\em ICLR}, 2024.
+\newblock arXiv:2309.17453.
+
+\bibitem{rap2026}
+Jihao Xin, Tian Lyu, David Keyes, Hatem Ltaief, and Marco Canini.
+\newblock {RAP}: {KV}-cache compression via {RoPE}-aligned pruning.
+\newblock {\em arXiv:2602.02599}, 2026.
+
+\bibitem{think2024}
+Yuhui Xu, Zhanming Jie, Hanze Dong, Lei Wang, Xudong Lu, Aojun Zhou, Amrita
+  Saha, Caiming Xiong, and Doyen Sahoo.
+\newblock {ThinK}: Thinner key cache by query-driven pruning.
+\newblock {\em arXiv:2407.21018}, 2024.
+
+\bibitem{flashinfer2025}
+Zihao Ye, Lequn Chen, Ruihang Lai, Wuwei Lin, Yineng Zhang, Stephanie Wang,
+  Tianqi Chen, Baris Kasikci, Vinod Grover, Arvind Krishnamurthy, and Luis
+  Ceze.
+\newblock {FlashInfer}: Efficient and customizable attention engine for {LLM}
+  inference serving.
+\newblock {\em arXiv:2501.01005}, 2025.
+
+\bibitem{h2o2023}
+Zhenyu Zhang, Ying Sheng, Tianyi Zhou, Tianlong Chen, Lianmin Zheng, Ruisi Cai,
+  Zhao Song, Yuandong Tian, Christopher R{\'e}, Clark Barrett, Zhangyang Wang,
+  and Beidi Chen.
+\newblock {H2O}: Heavy-hitter oracle for efficient generative inference of
+  {LLMs}.
+\newblock In {\em NeurIPS}, 2023.
+\newblock arXiv:2306.14048.
+
+\bibitem{sglang2024}
+Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody~Hao
+  Yu, Shiyi Cao, Christos Kozyrakis, Ion Stoica, Joseph~E. Gonzalez, Clark
+  Barrett, and Ying Sheng.
+\newblock {SGLang}: Efficient execution of structured language model programs.
+\newblock In {\em NeurIPS}, 2024.
+\newblock arXiv:2312.07104.
+
+\bibitem{elitekv2025}
+Yuhao Zhou, Sirui Song, Boyang Liu, Zhiheng Xi, Senjie Jin, Xiaoran Fan, Zhihao
+  Zhang, Wei Li, and Xuanjing Huang.
+\newblock {EliteKV}: Scalable {KV} cache compression via {RoPE} frequency
+  selection and joint low-rank projection.
+\newblock {\em arXiv:2503.01586}, 2025.
+
+\end{thebibliography}
