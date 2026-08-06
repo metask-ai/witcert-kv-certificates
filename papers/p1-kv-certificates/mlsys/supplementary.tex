@@ -1,0 +1,177 @@
+% Anonymous supplementary material for the MLSys submission.
+% Compile main.tex first, then this file. Paper-2 sources are not dependencies.
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{mlsys2026}
+\newtheorem{proposition}{Proposition}
+
+\mlsystitlerunning{WitCert: Supplementary Material}
+
+\begin{document}
+
+\twocolumn[
+\mlsystitle{Supplementary Material for WitCert:\\
+Sound Runtime Risk Observability and Gating for KV-Cache Quantization}
+
+\begin{mlsysauthorlist}
+\mlsysauthor{Anonymous Authors}{anon}
+\end{mlsysauthorlist}
+\mlsysaffiliation{anon}{Anonymous Institution}
+\mlsyscorrespondingauthor{Anonymous}{anon@example.com}
+\mlsyskeywords{KV cache, quantization, runtime verification, LLM serving}
+
+\vskip 0.2in
+]
+
+\printAffiliationsAndNotice{}
+
+\section{Roadmap and Scope}
+
+This supplement provides the machine-generated Lean theorem listing and axiom
+audit, the adversarial validation protocol for the repaired bound, the rigidity
+proposition used in Related Work, additional experiment and reproduction
+protocol details, and the artifact scope. It does not introduce new headline
+numbers. The main paper is the authoritative statement of claims and limitations.
+
+\section{Counterexample and Adversarial Validation}
+
+The withdrawn dispersion expression was tested on the minimal two-token case
+$\tilde p=(1/2,1/2)$, $c=(0.1,0.1)$ and
+$\varepsilon=(0.1,-0.1)$. The true total variation is $0.049834$, whereas the
+withdrawn expression returns $0.006423$. The regression test freezes this case
+and rejects any purported pointwise certificate that falls below the measured
+TV.
+
+The sound replacement was additionally checked in 500{,}000 adversarial trials.
+The generator combines flat and highly peaked attention distributions, aligned
+and alternating error signs, near-zero and large error radii, and extreme
+softmax logits. Every comparison is per query rather than an average over a
+batch. The implementation evaluates the exponential average in the log domain;
+on numerical overflow it returns the trivial TV bound of one and never truncates
+the error radius itself.
+
+\section{Experiment Ledgers and Reproduction Deviations}
+
+\subsection{What the packed-path experiment establishes}
+
+The real packed-store experiment exercises quantized storage, the fused meter,
+CPU backing, the gate, and repair end to end. Its safe int8 configuration already
+matches fp16 before gating, so the experiment establishes path integrity rather
+than a quality rescue. Quality rescue is established separately on deliberately
+damaged configurations in the observatory path.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\caption{Separation of the two repair claims. CPU exact is relative to an fp16 KV
+copy; packed-path page-in is per request.}
+\begin{tabular}{lcccc}
+\toprule
+Path & Before & After & CPU exact & Page-in \\
+\midrule
+Observatory raw fp8 & 22.8 & 79.7 & backing & 26.1\,GiB total \\
+Packed safe int8 & 78.83 & 78.83 & 1.0 & 2.81/3.58\,GiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The packed figures are P50/P95 under serial per-request differencing. Because the
+current repair is non-persistent, a repaired request may page the same logical
+content again on later steps. A request-level repair cache is therefore required
+before claiming competitive fallback traffic.
+
+\subsection{Runtime-Certified reproduction}
+
+No public implementation was available, so the comparison was reconstructed from
+the published specification at the Hugging Face/SDPA level. The declared
+deviations are bf16 model weights, a different corpus, and RULER-4096. Fidelity
+checks are: a 1.02\% Rung-3 trigger rate, $K^*=117.3$ near the theoretical cap,
+and a certified path whose perplexity is bit-identical to dense. The two systems
+do not share a serving stack; consequently the main paper leaves competitor
+throughput blank and restricts the comparison to quality, architecture and
+resource accounting.
+
+The 264\,MB/request figure is the reproduced competitor's fast-path PCIe traffic
+with a full fp16 CPU mirror. WitCert's zero-PCIe statement is conditional on a
+request remaining on its certified fast path. Fallback-enabled WitCert also keeps
+a full CPU exact copy and currently transfers substantially more when repair
+fires; the main paper reports both conditions separately.
+
+\subsection{Cross-layer accumulation}
+
+The layer-pollution sweep replaces one layer at a time by the kivi-2bit path while
+keeping the other 27 layers exact. None of the 28 single-layer interventions
+changes task accuracy; corrupting all layers together reduces it to 0.958. This
+supports the empirical mechanism claim---cross-layer accumulation---but is not a
+theorem about end-task quality and is not used to strengthen the local TV
+guarantee.
+
+\section{Evolution and Retractions}
+
+We record changes that materially affect interpretation. First, the original
+dispersion bound was withdrawn after the two-token counterexample above. Second,
+an early claim that subtractive dither improved output quality by
+$1.7$--$1.8\times$ was withdrawn after discovering that the experiment used K in
+place of V; the supported statement is that dither is quality-neutral relative
+to same-width RTN, while the outlier bypass supplies the quality gain. Third, the
+serving coverage figures were recomputed under the request-level allocation
+$\delta_{\mathrm{loc}}=\delta_{\mathrm{req}}/(LHT)$. Fourth, the packed fallback
+path passed a no-crash smoke test while its allocated CPU backing remained
+unpopulated; an instrumented exact-value check found the defect, and the corrected
+path restored 78.83 rather than the erroneous 2.0. These cases motivate the
+paper's per-query adversarial tests and proof--kernel contract.
+
+\section{Rigidity of Static Equivariant Compression}
+\label{app:rigidity}
+
+This proposition is used only to position static RoPE-aware methods. Complexify a
+head of dimension $d$ into $p=d/2$ coordinates. RoPE acts at position $n$ as
+$D_n=\operatorname{diag}(e^{in\theta_j})_{j\le p}$, with distinct frequencies and
+no $\theta_j+\theta_{j'}\equiv0\pmod{2\pi}$. A real-linear map
+$\mathcal S:\mathbb C^p\to\mathbb C^r$ is equivariant if a position
+representation $D'_n$ satisfies $\mathcal S D_n=D'_n\mathcal S$ for every
+$n\in\mathbb Z$.
+
+\begin{proposition}[Rigidity]
+Every equivariant $\mathcal S$ is frequency selection with per-frequency complex
+scalars: each output coordinate depends on one input frequency,
+$(\mathcal S z)_c=\alpha_c z_{j(c)}$. If $r<p$, then $p-r$ frequencies are
+necessarily dropped as whole pairs; exact logit preservation additionally forces
+$|\alpha_c|=1$.
+\end{proposition}
+
+\begin{proof}
+Decompose $\mathcal S=\mathcal A+\mathcal B\circ\operatorname{conj}$ with
+$\mathcal A$ complex linear and $\mathcal B$ conjugate linear, and diagonalize
+$D'_n=\operatorname{diag}(e^{in\varphi_c})$. Entrywise commutation gives
+$\mathcal A_{cj}(e^{in\theta_j}-e^{in\varphi_c})=0$ for every $n$, hence
+$\mathcal A_{cj}\ne0$ only if $\varphi_c\equiv\theta_j$. Entries of
+$\mathcal B$ require $\varphi_c\equiv-\theta_j$, excluded by the frequency
+assumption up to reversing a two-dimensional block. Distinct frequencies leave
+at most one nonzero entry in each output row. Exact preservation of the inner
+product forces unit modulus.
+\end{proof}
+
+\section{Artifact Scope}
+
+The artifact contains the Lean proofs and generated theorem listing, the
+counterexample and adversarial regression suites, raw Paper-1 result JSONs, the
+canon generator and claim guard, and the simulated-quantization protocols with
+baseline configurations. One command re-derives the frozen claims and checks the
+paper text against them.
+
+The fused kernels, packed certified store and SGLang serving patches are not in
+the released artifact. They are a closed-source implementation; system-path
+results are backed by raw result files and guards, not by public re-execution. We
+state this limitation explicitly rather than imply artifact-level reproducibility
+of the production path.
+
+\clearpage
+\onecolumn
+\input{../arxiv/theorems}
+
+\end{document}

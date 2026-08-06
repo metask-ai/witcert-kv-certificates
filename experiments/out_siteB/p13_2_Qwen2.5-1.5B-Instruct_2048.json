@@ -1,0 +1,28 @@
+{
+ "model": "/home/user/witcert/models/Qwen2.5-1.5B-Instruct",
+ "S": 2048,
+ "NQ": 64,
+ "qpos": "linspace(64,S-1,64)",
+ "seeds": 200,
+ "delta_req": 0.01,
+ "ln_loc": 26.364666498830037,
+ "m_pairs": 4,
+ "bits": 8,
+ "paging": {
+  "0.1": {
+   "kv_head_paging_rate": 0.962890625,
+   "qhead_pass_rate": 0.37072173863167074
+  },
+  "0.2": {
+   "kv_head_paging_rate": 0.22042410714285715,
+   "qhead_pass_rate": 0.8907180157090936
+  }
+ },
+ "bytes": {
+  "compressed_head_bits_per_dim": 8.5,
+  "scale_overhead_bits_per_dim": 0.0078125,
+  "witness_note": "subG\u8bc1\u4e66\u65e0\u9700witness;PRNG\u5143\u6570\u636e\u5f85kernel\u5b9e\u6d4b",
+  "fp16_backing": "\u67b6\u6784B\u9700CPU\u4fa7\u5168\u91cfFP16 K\u5907\u4efd(\u5b57\u8282=\u539f\u59cbK)"
+ },
+ "req_viol": 0
+}
