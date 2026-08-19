@@ -1,0 +1,23 @@
+dataset: longbench-e
+data_dir: gov_report_e
+model: /home/user/witcert/models/Qwen2.5-7B-Instruct
+device: cuda
+press_name: no_press
+compression_ratio: 0.0
+key_channel_compression_ratio: null
+fraction: 1.0
+max_new_tokens: null
+max_context_length: null
+query_aware: false
+needle_depth: null
+compression_interval: null
+target_size: null
+hidden_states_buffer_size: null
+output_dir: ./results
+log_level: INFO
+model_kwargs:
+  attn_implementation: null
+  dtype: auto
+press_init_command: None
+seed: 42
+fp8: false

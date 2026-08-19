@@ -1,0 +1,56 @@
+{
+ "task": "T-A fp8 修复闭环",
+ "harness": "needle_rescue_eval, Qwen2.5-1.5B, 24请求",
+ "chain": [
+  {
+   "step": "度量",
+   "scheme": "fp8-e4m3(裸cast,=SGLang默认语义)",
+   "acc": 0.0,
+   "coverage": 0.006,
+   "note": "尺子先于质量测量给出警告"
+  },
+  {
+   "step": "假设1:饱和(>448)",
+   "scheme": "fp8-scaled(amax/448定标)",
+   "acc": 0.0,
+   "coverage": 0.012,
+   "note": "**被否定**:fp相对误差与scale无关"
+  },
+  {
+   "step": "隔离",
+   "scheme": "K=fp8,V=exact",
+   "acc": 0.0,
+   "coverage": 0.006,
+   "note": "凶手在K侧"
+  },
+  {
+   "step": "隔离",
+   "scheme": "K=exact,V=fp8",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "note": "V侧6%噪声无害"
+  },
+  {
+   "step": "假设2:massive通道",
+   "scheme": "fp8-outlier8(逐token前8通道精确)",
+   "acc": 0.417,
+   "coverage": 0.054,
+   "note": "部分成立:尾数噪声是全通道的"
+  },
+  {
+   "step": "根因",
+   "scheme": "-",
+   "acc": null,
+   "coverage": null,
+   "note": "e4m3尾数3位⟹每通道~6%乘性噪声,K侧logit扰动O(1)⟹注意力误导;int8逐token定标为加性误差,大通道相对误差~0.4%"
+  },
+  {
+   "step": "修复",
+   "scheme": "K=rtn-int8,V=fp8-e4m3",
+   "acc": 1.0,
+   "coverage": 0.163,
+   "note": "配方成立"
+  }
+ ],
+ "key_finding": "尺子覆盖率与真实质量在整条链上单调同步(0.006/0.012/0.054/0.163 vs 0/0/42%/100%)——尺子能给修复尝试正确排序,即可作优化目标函数"
+}

@@ -1,0 +1,14 @@
+{
+ "tau_K": 0.2,
+ "tau_V": 0.05,
+ "delta_req": 0.01,
+ "bits": 8,
+ "marginal_K": 0.8907180059523809,
+ "marginal_V": 0.9711681547619048,
+ "joint_q": 0.8665364583333334,
+ "joint_kv": 0.7237723214285714,
+ "eff_bits_gated": 10.390764508928573,
+ "model": "/home/user/witcert/models/Qwen2.5-1.5B-Instruct",
+ "S": 2048,
+ "NQ": 64
+}

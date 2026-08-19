@@ -1,0 +1,99 @@
+{
+ "task": "needle 检索(唯一6位码,深度0.1-0.9),Qwen2.5-1.5B,24请求×~2900tok,单块prefill",
+ "mechanism": "观测台(任意方案)+ B=16带残差见证证书 + CPU backing 请求级换页重算",
+ "matrix": [
+  {
+   "scheme": "none",
+   "gate": null,
+   "acc": 1.0,
+   "coverage": 1.0,
+   "fallback_req": 0,
+   "pcie_mib": 0
+  },
+  {
+   "scheme": "fp8-e4m3",
+   "gate": null,
+   "acc": 0.0,
+   "coverage": 0.006,
+   "fallback_req": 0,
+   "pcie_mib": 0
+  },
+  {
+   "scheme": "fp8-e4m3",
+   "gate": 0.2,
+   "acc": 1.0,
+   "coverage": 0.02,
+   "fallback_req": 8062,
+   "pcie_mib": 22359
+  },
+  {
+   "scheme": "fp8-e4m3",
+   "gate": 1.0,
+   "acc": 1.0,
+   "coverage": 0.02,
+   "fallback_req": 7821,
+   "pcie_mib": 21690
+  },
+  {
+   "scheme": "fp8-e4m3",
+   "gate": 5.0,
+   "acc": 1.0,
+   "coverage": 0.019,
+   "fallback_req": 1845,
+   "pcie_mib": 5116
+  },
+  {
+   "scheme": "rtn-int8",
+   "gate": null,
+   "acc": 1.0,
+   "coverage": 0.164,
+   "fallback_req": 0,
+   "pcie_mib": 0
+  },
+  {
+   "scheme": "rtn-int8",
+   "gate": 0.2,
+   "acc": 1.0,
+   "coverage": 0.163,
+   "fallback_req": 8055,
+   "pcie_mib": 22340
+  },
+  {
+   "scheme": "rtn-int8",
+   "gate": 1.0,
+   "acc": 1.0,
+   "coverage": 0.163,
+   "fallback_req": 2435,
+   "pcie_mib": 6752
+  },
+  {
+   "scheme": "rtn-int8",
+   "gate": 5.0,
+   "acc": 1.0,
+   "coverage": 0.162,
+   "fallback_req": 980,
+   "pcie_mib": 2718
+  },
+  {
+   "scheme": "rtn-int4",
+   "gate": null,
+   "acc": 0.0,
+   "coverage": 0.0,
+   "fallback_req": 0,
+   "pcie_mib": 0
+  },
+  {
+   "scheme": "rtn-int4",
+   "gate": 0.2,
+   "acc": 1.0,
+   "coverage": 0.0,
+   "fallback_req": 8062,
+   "pcie_mib": 22359
+  }
+ ],
+ "notes": [
+  "fp8-e4m3 为裸cast(kv_scale=1,与SGLang默认fp8路径语义一致);逐通道scale的fp8会更安全",
+  "回退粒度=请求级重算;P27块级换页(128×)未接入serving,PCIe还有大幅下降空间",
+  "1.5B/单任务/24请求,机制演示口径"
+ ]
+}
