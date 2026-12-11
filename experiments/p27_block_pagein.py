@@ -57,10 +57,15 @@ def main():
             # 按"换回该块能减少多少 A"降序:Δ_b = mass_b·(e^{u_b} − 1)
             gain = mass_b * (u_b.exp() - 1)
             order = torch.argsort(gain, descending=True)
-            A_cur, k = A, 0
-            for idx in order.tolist():
-                A_cur -= float(gain[idx])
-                k += 1
+            # Keep the selection order. Check each repair with its new weights.
+            logits = (Q @ Khat.T)[0] / math.sqrt(D)
+            radius_factor = u_b.exp()
+            for k, idx in enumerate(order.tolist(), start=1):
+                block = slice(idx * BLK, (idx + 1) * BLK)
+                logits[block] = (Q @ K[block].T)[0] / math.sqrt(D)
+                radius_factor[idx] = 1
+                mass_b = logits.softmax(-1).view(nb, BLK).sum(-1)
+                A_cur = float((mass_b * radius_factor).sum())
                 if 0.5 * (A_cur * A_cur - 1) <= TAU:
                     break
             blocks_needed.append(k)
